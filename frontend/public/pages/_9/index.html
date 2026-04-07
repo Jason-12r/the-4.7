@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>优质内容收藏夹 - 精选内容管理</title>
+<!-- Tailwind CSS with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: EB Garamond -->
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#d4a373',
+            darkBg: '#111317',
+            darkCard: '#1e293b',
+          },
+          fontFamily: {
+            serif: ['EB Garamond', 'serif'],
+          },
+          borderRadius: {
+            'custom': '8px',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-typography">
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background-color: #111317;
+      color: #f1f5f9;
+    }
+    .masonry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+  </style>
+<style data-purpose="component-styling">
+    .content-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .content-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px -5px rgba(212, 163, 115, 0.2);
+      border-color: #d4a373;
+    }
+    .drawer-overlay {
+      background-color: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111317;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4a373;
+    }
+  </style>
+    <style>
+        .bg-gradient-radial {
+            background: radial-gradient(circle at top right, rgba(212,163,115,0.08) 0%, #0a0c10 80%);
+        }
+    </style>
+</head>
+<body class="dark min-h-screen">
+<!-- BEGIN: MainHeader -->
+<header class="sticky top-0 z-40 w-full border-b border-slate-800 bg-darkBg/80 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 bg-primary rounded-custom flex items-center justify-center text-white font-bold text-xl">优</div>
+<h1 class="text-2xl font-semibold tracking-tight">优质内容收藏夹</h1>
+</div>
+<div class="flex items-center space-x-4">
+<div class="relative">
+<input class="bg-slate-800 border-none rounded-custom px-4 py-2 text-sm w-64 focus:ring-2 focus:ring-primary transition-all" placeholder="搜索收藏..." type="text"/>
+</div>
+<button class="bg-primary hover:bg-opacity-90 text-white px-4 py-2 rounded-custom text-sm font-medium transition-colors">
+        + 新增收藏
+      </button>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: ActionToolbar -->
+<section class="px-6 py-4 flex items-center justify-between bg-darkCard/30 mt-2 mx-6 rounded-custom border border-slate-800" data-purpose="batch-actions">
+<div class="flex items-center space-x-6">
+<label class="flex items-center space-x-2 cursor-pointer group">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary bg-slate-700 border-slate-600" type="checkbox"/>
+<span class="text-sm text-slate-400 group-hover:text-slate-200">全选</span>
+</label>
+<div class="h-4 w-px bg-slate-700"></div>
+<div class="flex space-x-2">
+<button class="text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center">
+<svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          批量删除
+        </button>
+<button class="text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center">
+<svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          移动分类
+        </button>
+</div>
+</div>
+<div class="flex items-center space-x-3 text-sm text-slate-400">
+<span>分类：</span>
+<select class="bg-transparent border-none focus:ring-0 cursor-pointer text-primary font-medium p-0">
+<option>全部内容</option>
+<option>常用内容</option>
+<option>设计灵感</option>
+<option>技术文档</option>
+<option>商业研报</option>
+</select>
+</div>
+</section>
+<!-- END: ActionToolbar -->
+<!-- BEGIN: MainContentGrid -->
+<main class="p-6">
+<div class="masonry-grid" id="content-grid">
+<!-- Card Item 1 -->
+<article class="content-card bg-darkCard rounded-custom overflow-hidden group relative" onclick="toggleDrawer(true)">
+<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+<input class="w-5 h-5 rounded text-primary focus:ring-primary bg-white/20 border-white/40 backdrop-blur-sm" type="checkbox"/>
+</div>
+<img alt="Thumbnail" class="w-full h-48 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYy_76wYqB-KJ5RZ4_ui8AUIN8JVrPtFSK0sJ1rOgGPR-pAwvrJCUh0q1WV16K1K4b7GcER2MRnCJ2rgOZ8kXXC2TD61nOJnKt8Pa-9Qn019O85SulVvZpaYhD8Y-I2Ae9VpQ28jpHfN1MjeXZnpn8kjrR-BI8a04g17VsBc5wYrA84PmC8_rHuPkg8pjYLBZEsXwdBqnAyVwBgcnEieDeOGaV8ZlT7WSyw9RK7PBvEbB1BuNxKAAtDyZNnMFpNBnimZI79pisCMM"/>
+<div class="p-4">
+<div class="flex items-center space-x-2 mb-2">
+<span class="text-[10px] uppercase tracking-wider bg-primary/20 text-primary px-2 py-0.5 rounded-full font-bold">Design</span>
+<span class="text-[10px] text-slate-500">2023-10-24</span>
+</div>
+<h3 class="text-lg font-semibold leading-snug mb-2 group-hover:text-primary transition-colors">现代UI设计的极简美学探讨</h3>
+<p class="text-slate-400 text-sm line-clamp-2">在这篇文章中，我们将深入研究如何通过留白和排版在复杂的界面中创造呼吸感...</p>
+</div>
+</article>
+<!-- Card Item 2 -->
+<article class="content-card bg-darkCard rounded-custom overflow-hidden group relative" onclick="toggleDrawer(true)">
+<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+<input class="w-5 h-5 rounded text-primary focus:ring-primary bg-white/20 border-white/40 backdrop-blur-sm" type="checkbox"/>
+</div>
+<img alt="Thumbnail" class="w-full h-40 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0WfUftajym0yjcLzbBz4ELauTfOTyOZBW75FJwVPpqNReQtJ_DdpEKdg8EpdPRE4UWY68h18pg30UOyvut5JX3et6qW-rnmxCCVfTzlFalDE1YHAh5QAM4MQDpfCm5Jt8qam1DLO3s5Kw6DKST5tRI9lcmCFoKPpNbr2l2shHGEzeKwOAWsvVmeZ9lsrAkGSklHF2DDeqjMHiBkQ3Al7Livbb9VnD7iN04C96btmB11reWld6PQ37lclouNZixweX8SXJo0jzGHU"/>
+<div class="p-4">
+<div class="flex items-center space-x-2 mb-2">
+<span class="text-[10px] uppercase tracking-wider bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full font-bold">Tech</span>
+<span class="text-[10px] text-slate-500">2023-10-22</span>
+</div>
+<h3 class="text-lg font-semibold leading-snug mb-2 group-hover:text-primary transition-colors">Web 3.0 开发入门：从智能合约到前端集成</h3>
+<p class="text-slate-400 text-sm line-clamp-2">全面的Web3路线图，涵盖Solidity、Ethers.js以及如何构建去中心化应用的基础逻辑。</p>
+</div>
+</article>
+<!-- Card Item 3 -->
+<article class="content-card bg-darkCard rounded-custom overflow-hidden group relative" onclick="toggleDrawer(true)">
+<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+<input class="w-5 h-5 rounded text-primary focus:ring-primary bg-white/20 border-white/40 backdrop-blur-sm" type="checkbox"/>
+</div>
+<img alt="Thumbnail" class="w-full h-56 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBU1dkkINYkEY__rjwolACYsfzl62TYDLi6kDo35xueUI6RaEGUv8sVL8e4maeRTT-WBa3u5dh_pfPfRU1GL9qLpZyww2alSxXJsxDJtRDENPi1vSnPuBcoAfrdN-5k6vpHrI4qSbs25Wunyh3igcEcq9XRBeuC0YzX3GWmFhSXmzGpo_CsODCoNMA2_5pno0qVtxfIdx1dUtM3z7dwUEdm3PoChB1qB2mbzg6YFsEDfVh6nACIeK6crjXYHxAIHpKDSmLY5vB8HEM"/>
+<div class="p-4">
+<div class="flex items-center space-x-2 mb-2">
+<span class="text-[10px] uppercase tracking-wider bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full font-bold">Business</span>
+<span class="text-[10px] text-slate-500">2023-10-20</span>
+</div>
+<h3 class="text-lg font-semibold leading-snug mb-2 group-hover:text-primary transition-colors">2024全球营销趋势洞察报告</h3>
+<p class="text-slate-400 text-sm line-clamp-2">分析后疫情时代消费者心理变化，以及AI工具如何重塑创意工作流流程。</p>
+</div>
+</article>
+<!-- Card Item 4 -->
+<article class="content-card bg-darkCard rounded-custom overflow-hidden group relative" onclick="toggleDrawer(true)">
+<div class="absolute top-3 left-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+<input class="w-5 h-5 rounded text-primary focus:ring-primary bg-white/20 border-white/40 backdrop-blur-sm" type="checkbox"/>
+</div>
+<div class="p-6 flex flex-col justify-center h-full min-h-[200px] border-l-4 border-primary">
+<div class="flex items-center space-x-2 mb-3">
+<span class="text-[10px] uppercase tracking-wider bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded-full font-bold">Note</span>
+</div>
+<h3 class="text-xl font-serif italic mb-4">“好的设计是尽可能少的设计。”</h3>
+<p class="text-slate-500 text-sm">— 迪特·拉姆斯 (Dieter Rams)</p>
+</div>
+</article>
+</div>
+</main>
+<!-- END: MainContentGrid -->
+<!-- BEGIN: DetailPreviewDrawer -->
+<aside class="fixed inset-0 z-50 invisible transition-all duration-300" id="preview-drawer">
+<div class="absolute inset-0 drawer-overlay" onclick="toggleDrawer(false)"></div>
+<div class="absolute right-0 top-0 h-full w-full max-w-3xl bg-white/8 backdrop-blur-2xl border-l border-white/15 shadow-[0_20px_80px_rgba(0,0,0,0.45)] translate-x-full transition-transform duration-300 ease-in-out flex flex-col overflow-hidden" id="drawer-content">
+<div class="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl pointer-events-none"></div>
+<!-- Drawer Header -->
+<div class="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/5">
+<h2 class="text-xl font-semibold text-white">内容简介</h2>
+<button class="p-2 hover:bg-white/10 rounded-full transition-colors text-white/70 hover:text-white" onclick="toggleDrawer(false)">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</button>
+</div>
+<!-- Drawer Body -->
+<div class="relative z-10 flex-1 overflow-y-auto p-6 sm:p-8">
+  <div class="rounded-[28px] border border-white/15 bg-white/10 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.25)] overflow-hidden">
+    <form id="favorite-drawer-form" class="p-5 sm:p-6 space-y-6">
+      <section id="favorite-drawer-preview" class="space-y-5">
+        <div class="relative overflow-hidden rounded-3xl border border-white/15 bg-white/5">
+          <img id="drawer-preview-cover" alt="收藏封面" class="h-72 w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0FuK-nkL4z9cB6QsEfqpLI-1sG3Kn6MK5qdLMCt84ILq2UUFmcQI2GMmdysspDedFbBpH4DzxgffJpQMV1E3QaCmCE0CdymiUhubgtM2VRRmaCjm2dXQH5IZ5oExETXAl8spu0fgVNBdwEdebIv5CUNoAcBsURlNITfskL6wbqnBVLVbD0K-sugUQcP9F-z743ex3pFLy4xVCQXwK2oxGduCY7LdnI5E0PYqd7kGQ8-k7ZGpDSePO0fETPC4XjeFncUq4Ojr2iR0"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-white/5"></div>
+          <div class="absolute left-4 top-4 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-md" id="drawer-preview-category">收藏内容</div>
+        </div>
+        <div class="space-y-4 rounded-3xl border border-white/15 bg-white/5 p-5">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-white/45">
+            <span id="drawer-preview-date"></span>
+            <a id="drawer-preview-source" href="#" target="_blank" rel="noreferrer" class="text-primary hover:underline">打开原文</a>
+          </div>
+          <h3 id="drawer-preview-title" class="text-2xl font-semibold leading-tight text-white"></h3>
+          <div id="drawer-preview-tags" class="flex flex-wrap gap-2"></div>
+          <p id="drawer-preview-excerpt" class="text-sm leading-7 text-white/65"></p>
+          <div id="drawer-preview-content" class="prose prose-invert max-w-none rounded-2xl border border-white/10 bg-black/20 px-4 py-4 text-white/90 leading-7"></div>
+        </div>
+      </section>
+
+      <section id="favorite-drawer-edit-fields" class="space-y-4 hidden">
+        <div class="relative overflow-hidden rounded-3xl border border-white/15 bg-white/5">
+          <img id="drawer-cover-preview" alt="封面预览" class="h-72 w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0FuK-nkL4z9cB6QsEfqpLI-1sG3Kn6MK5qdLMCt84ILq2UUFmcQI2GMmdysspDedFbBpH4DzxgffJpQMV1E3QaCmCE0CdymiUhubgtM2VRRmaCjm2dXQH5IZ5oExETXAl8spu0fgVNBdwEdebIv5CUNoAcBsURlNITfskL6wbqnBVLVbD0K-sugUQcP9F-z743ex3pFLy4xVCQXwK2oxGduCY7LdnI5E0PYqd7kGQ8-k7ZGpDSePO0fETPC4XjeFncUq4Ojr2iR0"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-white/5"></div>
+          <label for="drawer-cover-input" class="absolute right-4 bottom-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-4 py-2 text-xs font-medium text-white backdrop-blur-xl shadow-lg hover:bg-white/20 transition-colors cursor-pointer">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            上传封面
+          </label>
+          <input id="drawer-cover-input" type="file" accept="image/*" class="hidden" />
+          <div class="absolute left-4 top-4 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur-md">默认使用生成内容封面</div>
+        </div>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-white/75">标题</span>
+          <input id="drawer-title-input" type="text" class="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white placeholder-white/35 outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/30" placeholder="输入标题">
+        </label>
+        <div class="rounded-3xl border border-white/15 bg-white/5 p-4">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-sm font-medium text-white/75">简介正文</span>
+            <span class="text-xs text-white/35">默认显示生成内容</span>
+          </div>
+          <div id="drawer-content-editor" contenteditable="true" spellcheck="false" class="min-h-[24rem] rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-white/90 outline-none leading-7 focus:border-primary/50 focus:ring-2 focus:ring-primary/30 prose prose-invert max-w-none"></div>
+        </div>
+      </section>
+    </form>
+  </div>
+</div>
+<!-- Drawer Footer -->
+<div class="relative z-10 border-t border-white/10 bg-white/5 px-6 py-4 backdrop-blur-xl flex items-center justify-between">
+<div class="text-sm text-white/55" id="drawer-footer-hint">点击“编辑收藏”可修改标题、封面和正文。</div>
+<div class="flex items-center gap-3">
+<button id="drawer-edit-btn" type="button" class="px-4 py-2 rounded-2xl border border-white/15 bg-white/5 text-white text-sm font-semibold hover:bg-white/10 transition-all">编辑收藏</button>
+<button id="drawer-cancel-edit-btn" type="button" class="hidden px-4 py-2 rounded-2xl border border-white/15 bg-white/5 text-white text-sm font-semibold hover:bg-white/10 transition-all">返回预览</button>
+<button id="drawer-save-btn" type="submit" form="favorite-drawer-form" class="hidden px-4 py-2 rounded-2xl bg-gradient-to-r from-primary to-cyan-400 text-white text-sm font-semibold shadow-[0_0_30px_rgba(212,163,115,0.25)] hover:brightness-110 transition-all flex items-center">
+<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            保存修改
+          </button>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- END: DetailPreviewDrawer -->
+<script data-purpose="ui-interactivity">
+    /**
+     * Handles opening and closing of the preview drawer
+     * @param {boolean} open - Whether to open or close the drawer
+     */
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('preview-drawer');
+      const content = document.getElementById('drawer-content');
+      
+      if (open) {
+        drawer.classList.remove('invisible');
+        setTimeout(() => {
+          content.classList.remove('translate-x-full');
+        }, 10);
+      } else {
+        content.classList.add('translate-x-full');
+        setTimeout(() => {
+          drawer.classList.add('invisible');
+        }, 300);
+      }
+    }
+  </script>
+<script src="/shared/bridge.js" defer></script>
+<script src="/shared/pages/_9.js" defer></script>
+
+<!-- BEGIN: AddFavoriteModal -->
+<div id="add-favorite-modal" class="fixed inset-0 z-[100] invisible transition-all duration-300 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm modal-overlay" onclick="toggleAddFavoriteModal(false)"></div>
+  <div class="relative w-full max-w-2xl transform scale-95 opacity-0 transition-all duration-300 ease-out p-1" id="add-modal-content">
+    <!-- Liquid Glass Container -->
+    <div class="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_0_rgba(31,38,135,0.37)] overflow-hidden">
+      <!-- Glow effect -->
+      <div class="absolute -top-24 -right-24 w-48 h-48 bg-primary/40 rounded-full blur-[60px] pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-500/30 rounded-full blur-[60px] pointer-events-none"></div>
+      
+      <div class="relative z-10 p-8">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-serif font-bold text-white flex items-center">
+            <svg class="w-6 h-6 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+            新增收藏
+          </h2>
+          <button class="text-white/60 hover:text-white transition-colors" onclick="toggleAddFavoriteModal(false)">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <form id="add-favorite-form" class="space-y-5">
+          <div class="grid grid-cols-2 gap-5">
+            <div class="col-span-2">
+              <label class="block text-sm font-medium text-white/80 mb-1">标题</label>
+              <input type="text" id="fav-title" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all" placeholder="输入文章或灵感标题">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-white/80 mb-1">内容分类</label>
+              <select id="fav-category" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all appearance-none">
+                <option value="常用内容" class="bg-slate-900">常用内容</option>
+                <option value="设计灵感" class="bg-slate-900">设计灵感</option>
+                <option value="技术文档" class="bg-slate-900">技术文档</option>
+                <option value="商业研报" class="bg-slate-900">商业研报</option>
+                <option value="全部内容" class="bg-slate-900">全部内容</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-white/80 mb-1">标签 (逗号分隔)</label>
+              <input type="text" id="fav-tags" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all" placeholder="UI, UX, 极简">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-white/80 mb-1">作者</label>
+              <input type="text" id="fav-author" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all" placeholder="如: 原文作者">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-white/80 mb-1">原文链接</label>
+              <input type="url" id="fav-url" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all" placeholder="https://...">
+            </div>
+
+            <div class="col-span-2">
+              <label class="block text-sm font-medium text-white/80 mb-1">封面图片</label>
+              <div class="relative flex items-center justify-center w-full">
+                <label for="fav-image" class="flex flex-col items-center justify-center w-full h-32 border-2 border-white/10 border-dashed rounded-xl cursor-pointer bg-black/10 hover:bg-black/20 transition-all group overflow-hidden">
+                  <div id="image-preview-container" class="absolute inset-0 hidden border border-primary overflow-hidden rounded-xl">
+                    <img id="image-preview" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span class="text-white text-sm font-medium drop-shadow-md">点击更换图片</span>
+                    </div>
+                  </div>
+                  <div id="upload-prompt" class="flex flex-col items-center justify-center pt-5 pb-6">
+                    <svg class="w-8 h-8 mb-3 text-white/50 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <p class="mb-1 text-sm text-white/60"><span class="font-semibold text-white/80">点击上传</span> 或拖拽图片</p>
+                    <p class="text-xs text-white/40">支持 SVG, PNG, JPG 或 GIF</p>
+                  </div>
+                  <input id="fav-image" type="file" accept="image/*" class="hidden" onchange="previewImage(this)" />
+                </label>
+              </div>
+            </div>
+
+            <div class="col-span-2">
+              <label class="block text-sm font-medium text-white/80 mb-1">内容与笔记</label>
+              <textarea id="fav-content" required rows="3" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all resize-none" placeholder="分享与记录..."></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-4 border-t border-white/10">
+            <button type="button" onclick="toggleAddFavoriteModal(false)" class="px-5 py-2.5 rounded-xl border border-white/10 text-white/80 hover:text-white hover:bg-white/5 transition-all text-sm font-medium">取消</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-orange-400 hover:from-primary/90 hover:to-orange-400/90 text-white transition-all text-sm font-medium shadow-[0_0_15px_rgba(212,163,115,0.4)]">保存收藏</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END: AddFavoriteModal -->
+
+<script data-purpose="modal-interactivity">
+  let currentImageDataUrl = null;
+
+  function toggleAddFavoriteModal(open) {
+    const modal = document.getElementById('add-favorite-modal');
+    const content = document.getElementById('add-modal-content');
+    
+    if (open) {
+      modal.classList.remove('invisible');
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+      }, 10);
+    } else {
+      content.classList.remove('scale-100', 'opacity-100');
+      content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('invisible');
+      }, 300);
+    }
+  }
+
+  function previewImage(input) {
+    const previewContainer = document.getElementById('image-preview-container');
+    const preview = document.getElementById('image-preview');
+    const prompt = document.getElementById('upload-prompt');
+    const file = input.files[0];
+    
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentImageDataUrl = e.target.result;
+        preview.src = currentImageDataUrl;
+        previewContainer.classList.remove('hidden');
+        prompt.classList.add('hidden');
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  document.getElementById('add-favorite-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const { api, toast } = window.Stitch || {};
+    if (!api) return;
+    
+    const title = document.getElementById('fav-title').value;
+    const category = document.getElementById('fav-category').value;
+    const author = document.getElementById('fav-author').value || 'Unknown';
+    const source_url = document.getElementById('fav-url').value || 'https://example.com';
+    const tagsStr = document.getElementById('fav-tags').value;
+    const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()) : [];
+    const contentText = document.getElementById('fav-content').value;
+    
+    const published_at = new Date().toISOString().slice(0, 10);
+    let content_html = '<p>' + contentText.replace(/\n/g, '<br/>') + '</p>';
+    if (currentImageDataUrl) {
+        content_html = '<img src="' + currentImageDataUrl + '" alt="cover"/>' + content_html;
+    }
+    const excerpt = contentText.slice(0, 120);
+    
+    try {
+      await api('/api/favorites', {
+        method: 'POST',
+        body: { category, title, author, published_at, tags, excerpt, content_html, source_url },
+      });
+      toast?.('新增收藏成功', 'success');
+      toggleAddFavoriteModal(false);
+      e.target.reset();
+      currentImageDataUrl = null;
+      document.getElementById('image-preview-container').classList.add('hidden');
+      document.getElementById('upload-prompt').classList.remove('hidden');
+      // refresh UI
+      if (window._refreshFavorites) window._refreshFavorites();
+      else setTimeout(() => location.reload(), 500);
+    } catch(err) {
+      toast?.('保存失败', 'error');
+    }
+  });
+</script>
+</body></html>

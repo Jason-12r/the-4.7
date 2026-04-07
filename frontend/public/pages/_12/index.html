@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>统一身份认证 - 登录与注册</title>
+<!-- Floating Lines Background -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/shared/floating-lines.js"></script>
+<script>
+  // Custom configuration for Floating Lines - matches React Bits defaults
+  window.floatingLinesConfig = {
+    linesGradient: ['#d4a373', '#c9a068', '#b8956a', '#8b7355', '#e5c4a1'],
+    enabledWaves: ['top', 'middle', 'bottom'],
+    lineCount: [10, 8, 10],
+    lineDistance: [5, 6, 5],
+    topWavePosition: { x: 0, y: 1.5, rotate: 0 },
+    middleWavePosition: { x: 0, y: 0, rotate: 0 },
+    bottomWavePosition: { x: 2.0, y: -1.0, rotate: -0.5 },
+    animationSpeed: 1.0,
+    interactive: true,
+    bendRadius: 3.0,
+    bendStrength: 2.5,
+    mouseDamping: 0.03,
+    parallax: true,
+    parallaxStrength: 0.3,
+    mixBlendMode: 'screen'
+  };
+</script>
+
+<!-- Google Fonts: EB Garamond -->
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#d4a373',
+            dark: '#121212',
+            'dark-card': '#1e1e1e',
+            'dark-input': '#2d2d2d',
+          },
+          fontFamily: {
+            serif: ['EB Garamond', 'serif'],
+          },
+          borderRadius: {
+            'custom': '8px',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-typography">
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background-color: transparent;
+      color: #e5e5e5;
+    }
+    /* Ensuring form labels and inputs have a clean look despite the serif font */
+    input::placeholder {
+      font-family: sans-serif;
+      font-size: 0.875rem;
+    }
+  </style>
+<style data-purpose="layout-transitions">
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .tab-btn.active {
+      border-bottom: 2px solid #d4a373;
+      color: #d4a373;
+    }
+  </style>
+    <style>
+        .bg-gradient-radial {
+            background: radial-gradient(circle at top right, rgba(212,163,115,0.15) 0%, rgba(10,12,16,0.98) 80%);
+        }
+        /* Deep dark background for floating lines */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: #0a0c10;
+            z-index: -2;
+        }
+        /* Additional gradient overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 800px 600px at 20% 20%, rgba(212,163,115,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 600px 400px at 80% 60%, rgba(99,102,241,0.08) 0%, transparent 55%);
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+<!-- BEGIN: AuthCard -->
+<main class="w-full max-w-md bg-dark-card/80 backdrop-blur-xl rounded-custom shadow-2xl overflow-hidden border border-white/10" data-purpose="auth-container">
+<!-- Header Branding -->
+<div class="p-8 pb-4 text-center">
+<div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+<svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<h1 class="text-2xl font-bold tracking-tight text-white">身份认证中心</h1>
+<p class="text-gray-400 text-sm mt-1">请登录或创建新账户</p>
+</div>
+<!-- BEGIN: Tabs -->
+<div class="flex border-b border-white/5 px-8" data-purpose="tab-navigation">
+<button class="tab-btn active flex-1 py-3 text-sm font-medium transition-colors duration-200" id="loginTabBtn" onclick="switchTab('login')">
+        登录
+      </button>
+<button class="tab-btn flex-1 py-3 text-sm font-medium transition-colors duration-200 text-gray-500 hover:text-gray-300" id="registerTabBtn" onclick="switchTab('register')">
+        注册
+      </button>
+</div>
+<!-- END: Tabs -->
+<div class="p-8">
+<!-- BEGIN: LoginForm -->
+<section class="tab-content active" data-purpose="login-form-section" id="loginContent">
+<form class="space-y-5" id="login-form" autocomplete="on">
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="login-email">电子邮箱 / 用户名</label>
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 transition-all" id="login-email" name="identifier" placeholder="example@domain.com" type="text" autocomplete="username"/>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="login-password">密码</label>
+<a class="text-xs text-primary hover:underline" href="#" onclick="handleForgotPassword(event)">忘记密码？</a>
+</div>
+<div class="relative">
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 pr-10 transition-all" id="login-password" name="password" placeholder="请输入您的密码" type="password" autocomplete="current-password"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white" onclick="togglePassword('login-password')" type="button">
+<svg class="h-5 w-5" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+<div class="flex items-center">
+<input class="h-4 w-4 rounded bg-dark-input border-none text-primary focus:ring-primary ring-offset-dark" id="remember" type="checkbox"/>
+<label class="ml-2 block text-sm text-gray-400" for="remember">记住我</label>
+</div>
+<button class="w-full bg-primary hover:bg-opacity-90 text-white font-bold py-3 rounded-custom transition-all shadow-lg shadow-primary/20" type="submit">
+            登录
+          </button>
+</form>
+</section>
+<!-- END: LoginForm -->
+<!-- BEGIN: RegisterForm -->
+<section class="tab-content" data-purpose="register-form-section" id="registerContent">
+<form class="space-y-4" id="register-form">
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="register-username">用户名</label>
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 transition-all" id="register-username" placeholder="设置您的用户名" type="text"/>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="register-email">电子邮箱</label>
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 transition-all" id="register-email" placeholder="yourname@email.com" type="email"/>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="register-password">设置密码</label>
+<div class="relative">
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 pr-10 transition-all" id="register-password" placeholder="至少6位字符" type="password"/>
+</div>
+<!-- Password strength indicator (Visual UI Only) -->
+<div class="flex gap-1 mt-2" id="pwd-strength-bars">
+<div class="h-1 flex-1 rounded-full bg-white/10"></div>
+<div class="h-1 flex-1 rounded-full bg-white/10"></div>
+<div class="h-1 flex-1 rounded-full bg-white/10"></div>
+<div class="h-1 flex-1 rounded-full bg-white/10"></div>
+</div>
+<p class="text-[10px] text-gray-500 mt-1" id="pwd-strength-text">强度：未输入</p>
+</div>
+<div class="space-y-1">
+<label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider" for="register-confirm">确认密码</label>
+<input class="w-full bg-dark-input border-none rounded-custom focus:ring-2 focus:ring-primary text-white py-3 px-4 transition-all" id="register-confirm" placeholder="请再次输入密码" type="password"/>
+</div>
+<div class="text-[11px] text-gray-500 leading-relaxed">
+            点击注册即代表您同意我们的 <a class="text-primary underline" href="/api/legal/terms" target="_blank" rel="noopener">服务条款</a> 和 <a class="text-primary underline" href="/api/legal/privacy" target="_blank" rel="noopener">隐私政策</a>。
+          </div>
+<button class="w-full bg-primary hover:bg-opacity-90 text-white font-bold py-3 rounded-custom transition-all shadow-lg shadow-primary/20" type="submit">
+            创建账户
+          </button>
+</form>
+</section>
+<!-- END: RegisterForm -->
+<!-- BEGIN: SocialLogin -->
+<div class="mt-8" data-purpose="social-auth-section">
+<div class="relative flex items-center py-2">
+<div class="flex-grow border-t border-white/5"></div>
+<span class="flex-shrink mx-4 text-xs text-gray-500 uppercase">第三方快速登录</span>
+<div class="flex-grow border-t border-white/5"></div>
+</div>
+<div class="grid grid-cols-3 gap-4 mt-6">
+<button class="flex items-center justify-center py-2 bg-white/5 hover:bg-white/10 rounded-custom border border-white/5 transition-all" title="WeChat" onclick="startOAuth('wechat')">
+<svg class="w-6 h-6 text-gray-400" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.22 13.91c.41 0 .74-.32.74-.72s-.33-.72-.74-.72c-.4 0-.73.32-.73.72s.33.72.73.72zm4.19 0c.41 0 .74-.32.74-.72s-.33-.72-.74-.72c-.4 0-.73.32-.73.72s.32.72.73.72zm7.14-1.95c0-3.32-3.1-6.02-6.93-6.02-3.83 0-6.94 2.7-6.94 6.02 0 3.03 2.58 5.54 6.05 5.95l.1.01.27.81c.06.18.14.35.23.51l.24.41c.07.12.18.23.31.3.14.07.31.06.45-.02l1.66-.99.55-.33.64.08c.13.02.26.03.39.03 3.83 0 6.94-2.67 6.94-6zm-1.39 6.27l-.61.36-.2.62c-.11.36-.26.71-.43 1.04-.08.15-.22.25-.38.28-.16.03-.32-.01-.45-.11l-.22-.16c-.1-.08-.22-.12-.34-.13l-1.42-.11c-1.12.35-2.31.54-3.53.54-5.26 0-9.53-3.66-9.53-8.17 0-4.51 4.27-8.17 9.53-8.17s9.53 3.66 9.53 8.17c0 2.29-1.11 4.36-2.95 5.84z"></path>
+</svg>
+</button>
+<button class="flex items-center justify-center py-2 bg-white/5 hover:bg-white/10 rounded-custom border border-white/5 transition-all" title="Github" onclick="startOAuth('github')">
+<svg class="w-6 h-6 text-gray-400" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path>
+</svg>
+</button>
+<button class="flex items-center justify-center py-2 bg-white/5 hover:bg-white/10 rounded-custom border border-white/5 transition-all" title="QQ邮箱" onclick="startOAuth('qqmail')">
+<svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path>
+</svg>
+</button>
+</div>
+</div>
+<!-- END: SocialLogin -->
+</div>
+<!-- Footer Copyright -->
+<footer class="p-6 text-center border-t border-white/5">
+<p class="text-[10px] text-gray-600 tracking-widest uppercase">© 2023 统一身份认证服务 版权所有</p>
+</footer>
+</main>
+<!-- END: AuthCard -->
+<script data-purpose="tab-switcher-logic">
+    function switchTab(mode) {
+      const loginTabBtn = document.getElementById('loginTabBtn');
+      const registerTabBtn = document.getElementById('registerTabBtn');
+      const loginContent = document.getElementById('loginContent');
+      const registerContent = document.getElementById('registerContent');
+
+      if (mode === 'login') {
+        loginTabBtn.classList.add('active', 'text-primary');
+        loginTabBtn.classList.remove('text-gray-500');
+        registerTabBtn.classList.remove('active', 'text-primary');
+        registerTabBtn.classList.add('text-gray-500');
+        
+        loginContent.classList.add('active');
+        registerContent.classList.remove('active');
+      } else {
+        registerTabBtn.classList.add('active', 'text-primary');
+        registerTabBtn.classList.remove('text-gray-500');
+        loginTabBtn.classList.remove('active', 'text-primary');
+        loginTabBtn.classList.add('text-gray-500');
+        
+        registerContent.classList.add('active');
+        loginContent.classList.remove('active');
+      }
+    }
+
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    let API_BASE = window.API_BASE || '';
+    if (!API_BASE) {
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        API_BASE = 'http://localhost:12347';
+      } else {
+        API_BASE = '';
+      }
+    }
+
+    let oauthConfig = null;
+
+    async function loadOAuthConfig() {
+      try {
+        oauthConfig = await fetch(API_BASE + '/api/auth/config').then((r) => r.json());
+      } catch (e) {
+        console.error('load oauth config failed', e);
+        oauthConfig = null;
+      }
+    }
+
+    function startOAuth(provider) {
+      if (!oauthConfig) {
+        const notify = (msg, type) => {
+          const box = document.createElement('div');
+          box.textContent = msg;
+          box.style.position = 'fixed';
+          box.style.bottom = '20px';
+          box.style.left = '50%';
+          box.style.transform = 'translateX(-50%)';
+          box.style.padding = '12px 16px';
+          box.style.borderRadius = '10px';
+          box.style.zIndex = '50';
+          box.style.backdropFilter = 'blur(10px)';
+          box.style.background = type === 'error' ? 'rgba(239,68,68,0.9)' : 'rgba(16,185,129,0.9)';
+          box.style.color = '#0b0f1a';
+          box.style.fontWeight = '700';
+          document.body.appendChild(box);
+          setTimeout(() => box.remove(), 2000);
+        };
+        notify('未能加载登录配置', 'error');
+        return;
+      }
+      let url = oauthConfig.providers?.[provider]?.auth_url;
+      if (!url) {
+        const notify = (msg, type) => {
+          const box = document.createElement('div');
+          box.textContent = msg;
+          box.style.position = 'fixed';
+          box.style.bottom = '20px';
+          box.style.left = '50%';
+          box.style.transform = 'translateX(-50%)';
+          box.style.padding = '12px 16px';
+          box.style.borderRadius = '10px';
+          box.style.zIndex = '50';
+          box.style.backdropFilter = 'blur(10px)';
+          box.style.background = type === 'error' ? 'rgba(239,68,68,0.9)' : 'rgba(16,185,129,0.9)';
+          box.style.color = '#0b0f1a';
+          box.style.fontWeight = '700';
+          document.body.appendChild(box);
+          setTimeout(() => box.remove(), 2000);
+        };
+        notify('该登录方式未配置', 'error');
+        return;
+      }
+      url += (url.includes('?') ? '&' : '?') + `state=${encodeURIComponent(provider)}`;
+      window.open(url, '_blank', 'width=800,height=600');
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOAuthConfig);
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'OAUTH_SUCCESS') {
+        const { token, user } = event.data;
+        localStorage.setItem('stitch_token', token);
+        const notify = (msg, type) => {
+          const box = document.createElement('div');
+          box.textContent = msg;
+          box.style.position = 'fixed';
+          box.style.bottom = '20px';
+          box.style.left = '50%';
+          box.style.transform = 'translateX(-50%)';
+          box.style.padding = '12px 16px';
+          box.style.borderRadius = '10px';
+          box.style.zIndex = '50';
+          box.style.backdropFilter = 'blur(10px)';
+          box.style.background = type === 'error' ? 'rgba(239,68,68,0.9)' : 'rgba(16,185,129,0.9)';
+          box.style.color = '#0b0f1a';
+          box.style.fontWeight = '700';
+          document.body.appendChild(box);
+          setTimeout(() => box.remove(), 2000);
+        };
+        notify('登录成功！', 'success');
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 1000);
+      }
+    });
+</script>
+<script src="/shared/bridge.js" defer></script>
+<script src="/shared/pages/_12.js" defer></script>
+</body></html>

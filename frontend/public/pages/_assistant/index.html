@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html class="dark" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI 助手 - 智能营销帮手</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config = {
+    darkMode: "class",
+    theme: {
+        extend: {
+            colors: {
+                "primary": "#d4a373",
+                "primary-light": "#e8c4a0",
+                "background-light": "#f5f8f8",
+                "background-dark": "#0a0c10",
+                "accent": "#09b3ba",
+            },
+            fontFamily: {
+                "display": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
+            },
+        }
+    }
+}
+</script>
+<style>
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(212, 163, 115, 0.05); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(212, 163, 115, 0.3); border-radius: 10px; }
+    
+    .chat-bubble {
+        animation: fadeInUp 0.3s ease-out;
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .typing-indicator span {
+        animation: typingBounce 1.4s infinite ease-in-out;
+    }
+    .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-4px); }
+    }
+    
+    .ai-avatar-glow {
+        box-shadow: 0 0 20px rgba(9, 179, 186, 0.4), 0 0 40px rgba(9, 179, 186, 0.2);
+    }
+    
+    .guide-highlight {
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(212, 163, 115, 0.4); }
+        50% { box-shadow: 0 0 0 8px rgba(212, 163, 115, 0); }
+    }
+    
+    .drift-particle {
+        position: fixed;
+        width: 4px;
+        height: 4px;
+        background: rgba(212, 163, 115, 0.3);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: drift 8s infinite linear;
+    }
+    @keyframes drift {
+        0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+</style>
+</head>
+<body class="bg-background-dark bg-gradient-radial font-display text-slate-100 min-h-screen overflow-hidden relative">
+<!-- Floating Particles Background -->
+<div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+<!-- Top Navigation -->
+<header class="border-b border-primary/20 bg-background-dark/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-accent p-2 rounded-xl">
+                <span class="material-symbols-outlined text-white text-2xl">smart_toy</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-100">AI 助手</h1>
+                <span class="text-xs text-accent/70">您的智能营销帮手</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="btn-help" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary transition-all">
+                <span class="material-symbols-outlined text-lg">help</span>
+                <span class="text-sm font-medium">使用指南</span>
+            </button>
+            <div class="h-6 w-[1px] bg-primary/20"></div>
+            <div id="connection-status" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-medium">已连接</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex h-[calc(100vh-64px)]">
+    <!-- Conversation History Sidebar -->
+    <aside class="hidden xl:flex w-72 shrink-0 flex-col border-r border-primary/10 bg-slate-950/35 p-4">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-xs text-slate-500 uppercase tracking-widest">会话记录</p>
+                <h3 class="text-lg font-semibold text-slate-100">历史对话</h3>
+            </div>
+            <button id="btn-new-chat" class="px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs transition-all border border-primary/20">
+                新建会话
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto custom-scrollbar pr-1">
+            <div id="conversation-list" class="space-y-2"></div>
+        </div>
+    </aside>
+
+    <!-- Left Side: AI Chat -->
+    <section class="flex-1 flex flex-col p-6">
+        <!-- Chat Header -->
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center ai-avatar-glow">
+                    <span class="material-symbols-outlined text-accent text-2xl">auto_awesome</span>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-100">智能助手小E</h2>
+                    <p class="text-xs text-slate-500">随时为您服务</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-clear" class="p-2 rounded-lg hover:bg-primary/10 text-slate-400 hover:text-primary transition-all" title="清空对话">
+                    <span class="material-symbols-outlined">delete_sweep</span>
+                </button>
+                <button id="btn-examples" class="p-2 rounded-lg hover:bg-primary/10 text-slate-400 hover:text-primary transition-all" title="示例问题">
+                    <span class="material-symbols-outlined">lightbulb</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 custom-scrollbar pr-2">
+            <!-- Welcome Message -->
+            <div class="chat-bubble flex gap-3">
+                <div class="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-accent">smart_toy</span>
+                </div>
+                <div class="bg-slate-800/50 rounded-2xl rounded-tl-none p-4 max-w-lg">
+                    <p class="text-sm text-slate-200 leading-relaxed">
+                        👋 你好！我是你的智能营销助手小E。<br><br>
+                        我可以帮助你：<br>
+                        • 填写营销方案信息<br>
+                        • 推荐合适的营销策略<br>
+                        • 解答平台使用问题<br><br>
+                        有什么我可以帮你的吗？
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="assistant-suggestions" class="hidden mb-4 p-4 bg-slate-800/30 rounded-xl border border-accent/10">
+            <p class="text-xs text-slate-500 mb-3">AI 给你的建议</p>
+            <div data-role="assistant-suggestion-list" class="flex flex-wrap gap-2"></div>
+        </div>
+        
+        <!-- Quick Examples -->
+        <div id="examples-panel" class="hidden mb-4 p-4 bg-slate-800/30 rounded-xl border border-primary/10">
+            <p class="text-xs text-slate-500 mb-3">试试这样问我：</p>
+            <div class="flex flex-wrap gap-2">
+                <button class="example-btn px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-sm transition-all">
+                    如何写小红书文案？
+                </button>
+                <button class="example-btn px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-sm transition-all">
+                    推荐促销方案
+                </button>
+                <button class="example-btn px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-sm transition-all">
+                    目标人群怎么定？
+                </button>
+                <button class="example-btn px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-sm transition-all">
+                    怎么提升转化率？
+                </button>
+            </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="mt-4">
+            <input id="chat-image-input" type="file" accept="image/*" multiple class="hidden" />
+            <div id="attachment-preview" class="hidden mb-3 p-3 bg-slate-800/30 rounded-xl border border-accent/10">
+                <p class="text-xs text-slate-500 mb-2">待发送图片</p>
+                <div data-role="attachment-preview-list" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="relative">
+                <textarea 
+                    id="chat-input" 
+                    class="w-full bg-slate-800/50 border border-primary/20 rounded-2xl px-4 py-3 pr-36 text-slate-200 placeholder-slate-500 resize-none focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="输入你的问题..."
+                    rows="2"
+                ></textarea>
+                <div class="absolute right-3 bottom-3 flex gap-2">
+                    <button id="btn-upload-image" class="p-2 rounded-xl hover:bg-primary/10 text-slate-400 hover:text-primary transition-all" title="上传图片">
+                        <span class="material-symbols-outlined text-xl">add_photo_alternate</span>
+                    </button>
+                    <button id="btn-mic" class="p-2 rounded-xl hover:bg-primary/10 text-slate-400 hover:text-primary transition-all" title="语音输入">
+                        <span class="material-symbols-outlined text-xl">mic</span>
+                    </button>
+                    <button id="btn-send" class="p-2 rounded-xl bg-primary hover:bg-primary/90 text-white transition-all" title="发送">
+                        <span class="material-symbols-outlined text-xl">send</span>
+                    </button>
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-600 mt-2 text-center">
+                AI 会尽力帮助您，但建议您审核重要信息后再使用
+            </p>
+        </div>
+    </section>
+    
+    <!-- Right Side: Assistant Guide -->
+    <aside class="w-80 bg-slate-900/50 border-l border-primary/10 p-6 flex flex-col">
+        <div class="rounded-2xl border border-primary/15 bg-slate-950/40 p-4 mb-6">
+            <p class="text-sm font-semibold text-slate-100">全局桌宠已启用</p>
+            <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                看板娘会固定在页面角落，并根据当前页面给出操作提示。
+                你也可以继续通过下方快捷操作进入对应功能。
+            </p>
+            <div class="mt-3 flex items-center gap-2 text-xs text-accent/90">
+                <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                <span>支持换装、切换模型、拍照和收起</span>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="mt-6 space-y-3">
+            <p class="text-xs text-slate-500 uppercase tracking-wider">快捷操作</p>
+            <button id="guide-fill" class="w-full flex items-center gap-3 p-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-all group">
+                <span class="material-symbols-outlined text-primary">edit_note</span>
+                <div class="text-left">
+                    <p class="text-sm font-medium text-primary">帮我填写表单</p>
+                    <p class="text-xs text-slate-500">AI 辅助完成信息输入</p>
+                </div>
+            </button>
+            <button id="guide-strategy" class="w-full flex items-center gap-3 p-3 rounded-xl bg-accent/10 hover:bg-accent/20 border border-accent/20 transition-all group">
+                <span class="material-symbols-outlined text-accent">lightbulb</span>
+                <div class="text-left">
+                    <p class="text-sm font-medium text-accent">获取营销建议</p>
+                    <p class="text-xs text-slate-500">智能推荐最优策略</p>
+                </div>
+            </button>
+            <button id="guide-troubleshoot" class="w-full flex items-center gap-3 p-3 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-700/50 transition-all group">
+                <span class="material-symbols-outlined text-slate-400">support_agent</span>
+                <div class="text-left">
+                    <p class="text-sm font-medium text-slate-300">常见问题</p>
+                    <p class="text-xs text-slate-500">快速解答疑惑</p>
+                </div>
+            </button>
+        </div>
+    </aside>
+</main>
+
+<!-- Help Modal -->
+<div id="help-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-2xl border border-primary/20 max-w-2xl w-full max-h-[80vh] overflow-hidden">
+        <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-100">使用指南</h3>
+            <button id="close-help" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[60vh] custom-scrollbar">
+            <div class="space-y-6">
+                <div>
+                    <h4 class="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">navigate_next</span>
+                        如何获取 AI 帮助？
+                    </h4>
+                    <p class="text-sm text-slate-400 ml-8">
+                        在左侧对话框中输入您的问题，AI 助手会即时回答。您可以询问关于营销策略、内容创作、平台使用等任何问题。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">navigate_next</span>
+                        AI 辅助填写功能
+                    </h4>
+                    <p class="text-sm text-slate-400 ml-8">
+                        点击右侧的「帮我填写表单」按钮，AI 会根据您的需求自动填充表单字段。您可以随后修改确认。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">navigate_next</span>
+                        与小E互动
+                    </h4>
+                    <p class="text-sm text-slate-400 ml-8">
+                        页面角落的看板娘会根据当前页面给出建议。点击她可以继续互动，也能通过下方快捷操作进入对应功能。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-accent mb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-lg">tips_and_updates</span>
+                        提示
+                    </h4>
+                    <p class="text-sm text-slate-400 ml-8">
+                        • 越具体的问题，AI 回答越准确<br>
+                        • 重要信息请务必人工审核<br>
+                        • 连续对话可以保持上下文连贯
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="/shared/bridge.js" defer></script>
+<script src="/shared/pages/_assistant.js" defer></script>
+</body>
+</html>
